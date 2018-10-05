@@ -1,0 +1,58 @@
+Entonces, el problema es que desea instalar 12.1.0.2, pero no tiene una configuración para eso, solo 18.3 y 12.2 
+Necesita esto para instalar la casa (puede llamar a la tecla ( 12102-base) como desee) siempre que sea el mismo en los otros diccionarios, esto es solo un ejemplo).  
+
+Las flechas le muestran lo que debe ser consistente en todos los diccionarios en términos de ORACLE_HOME  
+
+
+  db_homes_config:  
+       12102-base:          <--- #####
+       home: db1-base  
+       version: 12.1.0.2  
+       edition: EE    
+
+
+db_homes_installed:
+     - home: 12102-base    <--- #####
+       apply_patches: False
+       state: present
+y, luego, debe ajustar en oracle_databases consecuencia para usar home correcto:
+
+  oracle_databases:                                               # Dictionary describing the databases to be installed
+       - home: db1                                            # 'Last' directory in ORACLE_HOME path (e.g /u01/app/oracle/12.2.0.1/db1)
+         oracle_version_db: 12.1.0.2                         
+         oracle_edition: EE                                   # The edition of database-server (EE,SE,SEONE)
+         oracle_db_name: bpisit                                 # Database name
+         oracle_db_passwd: Oracle123                          # Passwords (sys/system/dbsnm etc)
+         oracle_db_type: SI                                   # Type of database (RAC,RACONENODE,SI)
+         is_container: False
+         storage_type: FS                                     # Database storage to be used. ASM or FS.
+         oracle_db_mem_totalmb: 1024                            # Amount of RAM to be used for SGA
+         oracle_database_type: MULTIPURPOSE                   # MULTIPURPOSE|DATA_WAREHOUSING|OLTP
+         redolog_size_in_mb: 100
+         datafile_dest: /u02/oradata
+         recoveryfile_dest: /u02/fra
+        #  listener_name: LISTENER                              # This home will have a listener configured
+         listener_port: 1521
+         archivelog: False
+         flashback: False
+         force_logging: False
+         state: present
+         init_parameters:
+             - {name: db_create_file_dest, value: '/u02/oradata', scope: both, state: present}
+             - {name: db_create_online_log_dest_1, value: '/u02/fra', scope: both, state: present}
+             - {name: db_recovery_file_dest, value: '/u02/fra', scope: both, state: present}
+             - {name: db_recovery_file_dest_size, value: 20G, scope: both, state: present}
+          ....
+y si quieres tener pdbs creados esto también debe coincidir.
+
+  oracle_pdbs:
+  - home: 12102-base    <--- #####
+    pdb_name: orclpdb
+    cdb: orcl
+Estas variables deben configurarse para que los archivos se copien desde el control machine al destino.
+
+  is_sw_source_local: True
+  oracle_sw_copy: True
+
+Además, no tiene que comentar cosas en el oracle_sw_image_dbarchivo, solo se copiarán los archivos necesarios, según homes que desee instalar.
+
