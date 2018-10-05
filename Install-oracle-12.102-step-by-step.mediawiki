@@ -1,4 +1,4 @@
-Entonces, el problema es que desea instalar 12.1.0.2, pero no tiene una configuración para eso, solo 18.3 y 12.2 
+Desea instalar 12.1.0.2, pero no tiene una configuración para eso, solo 18.3 y 12.2 
 Necesita esto para instalar la casa (puede llamar a la tecla ( 12102-base) como desee) siempre que sea el mismo en los otros diccionarios, esto es solo un ejemplo).  
 
 Las flechas le muestran lo que debe ser consistente en todos los diccionarios en términos de ORACLE_HOME  
