@@ -1,7 +1,7 @@
 If you want to create an inventory entry from an existing database — especially, when it contains many tablespaces — you can run the following SQL query to get a prepared YAML for the `tablespaces:` part of your config:
 
 ```sql
-set PAGESIZE 0 FEEDBACK OFF
+set PAGESIZE 0 FEEDBACK OFF LINESIZE 180 trimspool on
 
 with b as (select value from v$parameter where name = 'db_block_size')
 select '    - {name: '||f.TABLESPACE_NAME
